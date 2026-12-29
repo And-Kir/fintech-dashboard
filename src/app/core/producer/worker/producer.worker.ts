@@ -1,13 +1,14 @@
 /// <reference lib="webworker" />
 
-import { generateBatch, loadProducerWasm } from './producer-wasm';
-import { StartMessage, WorkerMessage } from './producer.model';
+import { Producer } from './producer';
+import { loadProducerWasm } from './producer-wasm';
+import { StartMessage, WorkerMessage } from '../producer.model';
 
 addEventListener('message', async ({ data }: MessageEvent<StartMessage>) => {
+  const producer = new Producer(data.settings, (metrics) => send({ type: 'snapshot', metrics }));
+
   try {
-    const wasm = await loadProducerWasm(data.wasmUrl);
-    wasm.init(data.seed, data.instrumentCount);
-    send({ type: 'batch', updates: generateBatch(wasm, data.updatesPerBatch) });
+    producer.start(await loadProducerWasm(data.wasmUrl), data.seed);
   } catch (error) {
     console.error(error);
     send({ type: 'error', message: 'The market data generator could not be loaded.' });

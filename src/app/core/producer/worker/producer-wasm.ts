@@ -1,4 +1,4 @@
-import { MarketUpdate, ProducerWasm } from './producer.model';
+import { MarketUpdate, ProducerWasm } from '../producer.model';
 
 export async function loadProducerWasm(url: string): Promise<ProducerWasm> {
   const { instance } = await WebAssembly.instantiateStreaming(fetch(url));

@@ -2,11 +2,11 @@ import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { App } from './app';
 import { MarketStore } from './core/producer/market-store';
-import { MarketUpdate } from './core/producer/producer.model';
+import { InstrumentMetrics } from './core/producer/producer.model';
 
 describe('App', () => {
   const createStore = () => ({
-    updates: signal<MarketUpdate[]>([]),
+    metrics: signal<InstrumentMetrics[]>([]),
     error: signal<string | null>(null),
     start: vi.fn(),
   });
@@ -18,36 +18,27 @@ describe('App', () => {
     return fixture.nativeElement;
   }
 
-  it('starts the producer once and shows the trades it sends', async () => {
+  it('starts the producer once and shows the metrics it sends', async () => {
     const store = createStore();
-    store.updates.set([
-      {
-        instrument: 2,
-        priceCents: 10004,
-        tradeQuantity: 60,
-        bidCents: 10001,
-        askCents: 10004,
-        bidQuantity: 600,
-        askQuantity: 400,
-      },
+    store.metrics.set([
+      { lastPriceCents: 10200, spreadCents: 4, volume: 40, vwapCents: 10150, imbalance: 0.2 },
     ]);
 
     const page = await render(store);
 
     expect(store.start).toHaveBeenCalledOnce();
-    expect(page.textContent).toContain('Trades received: 1');
     expect(page.querySelector('li')?.textContent).toContain(
-      'Instrument 2, price 10004 cents, quantity 60',
+      'Instrument 0: price 10200, spread 4, volume 40, VWAP 10150, imbalance 0.2',
     );
   });
 
-  it('shows the error instead of the trades', async () => {
+  it('shows the error instead of the metrics', async () => {
     const store = createStore();
     store.error.set('The market data generator could not be loaded.');
 
     const page = await render(store);
 
     expect(page.querySelector('[role="alert"]')?.textContent).toContain('could not be loaded');
-    expect(page.textContent).not.toContain('Trades received');
+    expect(page.querySelector('li')).toBeNull();
   });
 });

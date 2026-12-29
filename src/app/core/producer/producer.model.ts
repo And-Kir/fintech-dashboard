@@ -26,18 +26,23 @@ export interface InstrumentMetrics {
   imbalance: number | null;
 }
 
+export interface ProducerSettings {
+  instrumentCount: number;
+  updatesPerBatch: number;
+  batchIntervalMs: number;
+}
+
 /** Message from the page to the worker. */
 export interface StartMessage {
   type: 'start';
   wasmUrl: string;
   seed: number;
-  instrumentCount: number;
-  updatesPerBatch: number;
+  settings: ProducerSettings;
 }
 
 /** Message from the worker to the page. */
 export type WorkerMessage =
-  { type: 'batch'; updates: MarketUpdate[] } | { type: 'error'; message: string };
+  { type: 'snapshot'; metrics: InstrumentMetrics[] } | { type: 'error'; message: string };
 
 /** Everything that producer.wasm exports, see wasm/assembly/index.ts. */
 export interface ProducerWasm {

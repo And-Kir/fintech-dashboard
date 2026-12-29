@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { generateBatch } from './producer-wasm';
-import { ProducerWasm } from './producer.model';
+import { ProducerWasm } from '../producer.model';
 
 describe('Wasm generator', () => {
   const wasmModule = new WebAssembly.Module(readFileSync('public/producer.wasm'));

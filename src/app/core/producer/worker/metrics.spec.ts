@@ -1,5 +1,5 @@
 import { addUpdates, calculateMetrics, createStates } from './metrics';
-import { MarketUpdate } from './producer.model';
+import { MarketUpdate } from '../producer.model';
 
 describe('metrics', () => {
   function createUpdate(values: Partial<MarketUpdate>): MarketUpdate {

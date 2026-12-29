@@ -4,16 +4,15 @@
   @if (store.error(); as error) {
     <p role="alert">{{ error }}</p>
   } @else {
-    <p>Trades received: {{ store.updates().length }}</p>
-
-    <ol>
-      @for (update of store.updates(); track $index) {
+    <ul>
+      @for (metrics of store.metrics(); track $index) {
         <li>
-          Instrument {{ update.instrument }}, price {{ update.priceCents }} cents, quantity
-          {{ update.tradeQuantity }}
+          Instrument {{ $index }}: price {{ metrics.lastPriceCents }}, spread
+          {{ metrics.spreadCents }}, volume {{ metrics.volume }}, VWAP {{ metrics.vwapCents }},
+          imbalance {{ metrics.imbalance }}
         </li>
       }
-    </ol>
+    </ul>
   }
 </main>
 

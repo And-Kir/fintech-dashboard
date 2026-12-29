@@ -1,4 +1,4 @@
-import { InstrumentMetrics, InstrumentState, MarketUpdate } from './producer.model';
+import { InstrumentMetrics, InstrumentState, MarketUpdate } from '../producer.model';
 
 /** State of a new run: no trades yet. The array index is the instrument number. */
 export function createStates(instrumentCount: number): InstrumentState[] {
