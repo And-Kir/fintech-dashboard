@@ -20,7 +20,17 @@ describe('App', () => {
 
   it('starts the producer once and shows the trades it sends', async () => {
     const store = createStore();
-    store.updates.set([{ instrument: 2, priceCents: 10004, tradeQuantity: 60 }]);
+    store.updates.set([
+      {
+        instrument: 2,
+        priceCents: 10004,
+        tradeQuantity: 60,
+        bidCents: 10001,
+        askCents: 10004,
+        bidQuantity: 600,
+        askQuantity: 400,
+      },
+    ]);
 
     const page = await render(store);
 

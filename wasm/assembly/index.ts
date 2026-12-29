@@ -4,16 +4,18 @@
 const MAX_INSTRUMENTS = 50;
 const MAX_UPDATES = 1000;
 
-// Instrument, price in cents, quantity. The worker reads this number from Wasm.
-export const FIELDS_PER_UPDATE: i32 = 3;
+// Instrument, trade price and quantity, bid, ask, bid and ask quantities.
+export const FIELDS_PER_UPDATE: i32 = 7;
 
 const START_PRICE = 10000;
 const MIN_PRICE = 100;
 const MAX_PRICE_STEP = 5;
-const MAX_QUANTITY = 100;
+const MAX_SPREAD = 5;
+const MAX_TRADE_QUANTITY = 100;
+const MAX_BOOK_QUANTITY = 1000;
 
-// Last price of every instrument. Wasm memory keeps it between calls.
-const prices = new StaticArray<i32>(MAX_INSTRUMENTS);
+// Last bid price of every instrument. Wasm memory keeps it between calls.
+const bidPrices = new StaticArray<i32>(MAX_INSTRUMENTS);
 
 // Current batch. Every generate() call overwrites the previous one.
 const output = new StaticArray<i32>(MAX_UPDATES * FIELDS_PER_UPDATE);
@@ -27,7 +29,7 @@ export function init(seed: u32, instrumentCount: i32): void {
   instruments = instrumentCount;
 
   for (let i = 0; i < instruments; i++) {
-    prices[i] = START_PRICE;
+    bidPrices[i] = START_PRICE;
   }
 }
 
@@ -36,12 +38,18 @@ export function generate(count: i32): usize {
   for (let i = 0; i < count; i++) {
     const instrument = nextRandom(instruments);
     const step = nextRandom(2 * MAX_PRICE_STEP + 1) - MAX_PRICE_STEP;
-    prices[instrument] = max(MIN_PRICE, prices[instrument] + step);
+    const bid = max(MIN_PRICE, bidPrices[instrument] + step);
+    const ask = bid + 1 + nextRandom(MAX_SPREAD);
+    bidPrices[instrument] = bid;
 
     const offset = i * FIELDS_PER_UPDATE;
     output[offset] = instrument;
-    output[offset + 1] = prices[instrument];
-    output[offset + 2] = 1 + nextRandom(MAX_QUANTITY);
+    output[offset + 1] = nextRandom(2) == 0 ? bid : ask;
+    output[offset + 2] = 1 + nextRandom(MAX_TRADE_QUANTITY);
+    output[offset + 3] = bid;
+    output[offset + 4] = ask;
+    output[offset + 5] = nextRandom(MAX_BOOK_QUANTITY + 1);
+    output[offset + 6] = nextRandom(MAX_BOOK_QUANTITY + 1);
   }
 
   return changetype<usize>(output);

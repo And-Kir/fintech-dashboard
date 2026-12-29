@@ -17,6 +17,10 @@ export function generateBatch(wasm: ProducerWasm, count: number): MarketUpdate[]
       instrument: numbers[i],
       priceCents: numbers[i + 1],
       tradeQuantity: numbers[i + 2],
+      bidCents: numbers[i + 3],
+      askCents: numbers[i + 4],
+      bidQuantity: numbers[i + 5],
+      askQuantity: numbers[i + 6],
     });
   }
 
