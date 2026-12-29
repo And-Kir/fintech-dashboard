@@ -9,6 +9,23 @@ export interface MarketUpdate {
   askQuantity: number;
 }
 
+/** What we keep for one instrument instead of the full trade history. */
+export interface InstrumentState {
+  latest: MarketUpdate | null;
+  volume: number;
+  /** Sum of price × quantity over all trades. */
+  tradedCents: number;
+}
+
+/** Metrics of one instrument. `null` means that the value is unavailable. */
+export interface InstrumentMetrics {
+  lastPriceCents: number | null;
+  spreadCents: number | null;
+  volume: number;
+  vwapCents: number | null;
+  imbalance: number | null;
+}
+
 /** Message from the page to the worker. */
 export interface StartMessage {
   type: 'start';
