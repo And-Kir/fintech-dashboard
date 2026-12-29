@@ -1,5 +1,6 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { MarketStore } from './core/producer/market-store';
 
 @Component({
   imports: [RouterOutlet],
@@ -8,5 +9,9 @@ import { RouterOutlet } from '@angular/router';
   templateUrl: './app.html',
 })
 export class App {
-  protected readonly title = signal('fintech-dashboard');
+  protected readonly store = inject(MarketStore);
+
+  constructor() {
+    this.store.start();
+  }
 }

@@ -3,7 +3,9 @@
 
 const MAX_INSTRUMENTS = 50;
 const MAX_UPDATES = 1000;
-const FIELDS_PER_UPDATE = 3; // instrument index, price in cents, trade quantity
+
+// Instrument, price in cents, quantity. The worker reads this number from Wasm.
+export const FIELDS_PER_UPDATE: i32 = 3;
 
 const START_PRICE = 10000;
 const MIN_PRICE = 100;
