@@ -32,17 +32,24 @@ export interface ProducerSettings {
   batchIntervalMs: number;
 }
 
-/** Message from the page to the worker. */
+export type ProducerStatus = 'starting' | 'running' | 'paused' | 'error';
+
 export interface StartMessage {
   type: 'start';
+  runId: number;
   wasmUrl: string;
   seed: number;
   settings: ProducerSettings;
 }
 
-/** Message from the worker to the page. */
+/** Messages from the page to the worker. */
+export type PageMessage = StartMessage | { type: 'pause' } | { type: 'resume' };
+
+/** Messages from the worker to the page. */
 export type WorkerMessage =
-  { type: 'snapshot'; metrics: InstrumentMetrics[] } | { type: 'error'; message: string };
+  | { type: 'ready'; runId: number }
+  | { type: 'snapshot'; runId: number; metrics: InstrumentMetrics[] }
+  | { type: 'error'; runId: number; message: string };
 
 /** Everything that producer.wasm exports, see wasm/assembly/index.ts. */
 export interface ProducerWasm {

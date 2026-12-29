@@ -2,18 +2,35 @@
 
 import { Producer } from './producer';
 import { loadProducerWasm } from './producer-wasm';
-import { StartMessage, WorkerMessage } from '../producer.model';
+import { PageMessage, StartMessage, WorkerMessage } from '../producer.model';
 
-addEventListener('message', async ({ data }: MessageEvent<StartMessage>) => {
-  const producer = new Producer(data.settings, (metrics) => send({ type: 'snapshot', metrics }));
+let producer: Producer | undefined;
 
-  try {
-    producer.start(await loadProducerWasm(data.wasmUrl), data.seed);
-  } catch (error) {
-    console.error(error);
-    send({ type: 'error', message: 'The market data generator could not be loaded.' });
+addEventListener('message', ({ data }: MessageEvent<PageMessage>) => {
+  switch (data.type) {
+    case 'start':
+      start(data);
+      break;
+    case 'pause':
+      producer?.pause();
+      break;
+    case 'resume':
+      producer?.resume();
+      break;
   }
 });
+
+async function start({ runId, wasmUrl, seed, settings }: StartMessage): Promise<void> {
+  producer = new Producer(settings, (metrics) => send({ type: 'snapshot', runId, metrics }));
+
+  try {
+    producer.start(await loadProducerWasm(wasmUrl), seed);
+    send({ type: 'ready', runId });
+  } catch (error) {
+    console.error(error);
+    send({ type: 'error', runId, message: 'The market data generator could not be loaded.' });
+  }
+}
 
 function send(message: WorkerMessage): void {
   postMessage(message);
