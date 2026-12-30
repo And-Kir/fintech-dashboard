@@ -1,19 +1,3 @@
 <main>
-  <h1>Fintech Dashboard</h1>
-
-  @if (store.error(); as error) {
-    <p role="alert">{{ error }}</p>
-  } @else {
-    <ul>
-      @for (metrics of store.metrics(); track $index) {
-        <li>
-          Instrument {{ $index }}: price {{ metrics.lastPriceCents }}, spread
-          {{ metrics.spreadCents }}, volume {{ metrics.volume }}, VWAP {{ metrics.vwapCents }},
-          imbalance {{ metrics.imbalance }}
-        </li>
-      }
-    </ul>
-  }
+  <router-outlet />
 </main>
-
-<router-outlet />

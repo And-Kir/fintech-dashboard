@@ -9,9 +9,7 @@ import { MarketStore } from './core/producer/market-store';
   templateUrl: './app.html',
 })
 export class App {
-  protected readonly store = inject(MarketStore);
-
   constructor() {
-    this.store.start();
+    inject(MarketStore).start();
   }
 }
