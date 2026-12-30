@@ -20,9 +20,9 @@ export class Producer {
   ) {}
 
   start(wasm: ProducerWasm, seed: number): void {
-    const { instrumentCount } = this.settings;
+    const { instrumentCount, updatesPerBatch } = this.settings;
 
-    wasm.init(seed, instrumentCount);
+    wasm.init(seed, instrumentCount, updatesPerBatch);
     this.states = createStates(instrumentCount);
     this.wasm = wasm;
     this.updateTimer();

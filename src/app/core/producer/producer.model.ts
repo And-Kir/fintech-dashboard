@@ -55,6 +55,6 @@ export type WorkerMessage =
 export interface ProducerWasm {
   memory: WebAssembly.Memory;
   FIELDS_PER_UPDATE: WebAssembly.Global<'i32'>;
-  init(seed: number, instrumentCount: number): void;
+  init(seed: number, instrumentCount: number, updatesPerBatch: number): void;
   generate(count: number): number;
 }

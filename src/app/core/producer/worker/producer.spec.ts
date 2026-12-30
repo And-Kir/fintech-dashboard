@@ -19,7 +19,7 @@ describe('Producer', () => {
   /** Metrics after the given number of trades, calculated without the producer. */
   function metricsAfter(trades: number): InstrumentMetrics[] {
     const wasm = loadWasm();
-    wasm.init(seed, settings.instrumentCount);
+    wasm.init(seed, settings.instrumentCount, trades);
     const states = createStates(settings.instrumentCount);
     return addUpdates(states, generateBatch(wasm, trades)).map(calculateMetrics);
   }

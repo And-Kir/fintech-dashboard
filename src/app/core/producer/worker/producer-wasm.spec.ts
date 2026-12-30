@@ -5,10 +5,14 @@ import { ProducerWasm } from '../producer.model';
 describe('Wasm generator', () => {
   const wasmModule = new WebAssembly.Module(readFileSync('public/producer.wasm'));
 
-  function createProducer(seed: number, instrumentCount: number): ProducerWasm {
+  function createProducer(
+    seed: number,
+    instrumentCount: number,
+    updatesPerBatch = 1000,
+  ): ProducerWasm {
     const instance = new WebAssembly.Instance(wasmModule);
     const producer = instance.exports as unknown as ProducerWasm;
-    producer.init(seed, instrumentCount);
+    producer.init(seed, instrumentCount, updatesPerBatch);
     return producer;
   }
 
@@ -23,6 +27,13 @@ describe('Wasm generator', () => {
     const producer = createProducer(42, 5);
 
     expect(() => generateBatch(producer, 1001)).toThrow();
+  });
+
+  it('has no limits of its own: the memory depends on the settings', () => {
+    const updates = generateBatch(createProducer(42, 60, 5000), 5000);
+
+    expect(updates).toHaveLength(5000);
+    expect(new Set(updates.map((update) => update.instrument)).size).toBe(60);
   });
 
   it('generates valid values', () => {

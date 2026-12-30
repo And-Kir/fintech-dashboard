@@ -1,9 +1,6 @@
 // Simulated market data generator.
 // `npm run build:wasm` compiles this file to public/producer.wasm.
 
-const MAX_INSTRUMENTS = 50;
-const MAX_UPDATES = 1000;
-
 // Instrument, trade price and quantity, bid, ask, bid and ask quantities.
 export const FIELDS_PER_UPDATE: i32 = 7;
 
@@ -15,18 +12,20 @@ const MAX_TRADE_QUANTITY = 100;
 const MAX_BOOK_QUANTITY = 1000;
 
 // Last bid price of every instrument. Wasm memory keeps it between calls.
-const bidPrices = new StaticArray<i32>(MAX_INSTRUMENTS);
+let bidPrices = new StaticArray<i32>(0);
 
 // Current batch. Every generate() call overwrites the previous one.
-const output = new StaticArray<i32>(MAX_UPDATES * FIELDS_PER_UPDATE);
+let output = new StaticArray<i32>(0);
 
 let instruments: i32 = 0;
 let random: u32 = 1;
 
-/** Starts a new run: all instruments go back to the start price. */
-export function init(seed: u32, instrumentCount: i32): void {
+/** Starts a new run: reserves memory for its settings and sets the start prices. */
+export function init(seed: u32, instrumentCount: i32, updatesPerBatch: i32): void {
   random = seed == 0 ? 1 : seed; // xorshift never leaves zero
   instruments = instrumentCount;
+  bidPrices = new StaticArray<i32>(instrumentCount);
+  output = new StaticArray<i32>(updatesPerBatch * FIELDS_PER_UPDATE);
 
   for (let i = 0; i < instruments; i++) {
     bidPrices[i] = START_PRICE;

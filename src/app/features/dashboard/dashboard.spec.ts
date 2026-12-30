@@ -1,6 +1,7 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MarketStore } from '../../core/producer/market-store';
+import { SETTINGS_LIMITS } from '../../core/producer/producer.constants';
 import { InstrumentMetrics, ProducerStatus } from '../../core/producer/producer.model';
 import { Dashboard } from './dashboard';
 import { SYMBOLS } from './dashboard.constants';
@@ -86,7 +87,9 @@ describe('Dashboard', () => {
     expect(page.querySelector('button')?.disabled).toBe(true);
   });
 
-  it('has a unique symbol for each of the 50 possible instruments', () => {
-    expect(new Set(SYMBOLS).size).toBe(50);
+  it('has a unique symbol for every possible instrument', () => {
+    const { max } = SETTINGS_LIMITS.instrumentCount;
+
+    expect(new Set(SYMBOLS.slice(0, max)).size).toBe(max);
   });
 });
