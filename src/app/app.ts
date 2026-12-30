@@ -1,5 +1,5 @@
 import { Component, inject } from '@angular/core';
-import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { MarketStore } from './core/producer/market-store';
 
 @Component({
@@ -9,7 +9,17 @@ import { MarketStore } from './core/producer/market-store';
   templateUrl: './app.html',
 })
 export class App {
+  private readonly router = inject(Router);
+  protected readonly store = inject(MarketStore);
+
   constructor() {
-    inject(MarketStore).start();
+    this.store.start();
+  }
+
+  /** Lets a screen reader announce the new page. Not needed when the app has just opened. */
+  protected focusHeading(main: HTMLElement): void {
+    if (this.router.navigated) {
+      main.querySelector('h1')?.focus();
+    }
   }
 }

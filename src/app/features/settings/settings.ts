@@ -13,7 +13,7 @@ import { SETTINGS_FIELDS } from './settings.constants';
   templateUrl: './settings.html',
 })
 export class Settings {
-  private readonly store = inject(MarketStore);
+  protected readonly store = inject(MarketStore);
   private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
 
   protected readonly fields = SETTINGS_FIELDS;

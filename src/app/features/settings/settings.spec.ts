@@ -11,12 +11,18 @@ describe('Settings', () => {
     batchIntervalMs: 300,
   };
 
-  let store: { settings: () => ProducerSettings; start: ReturnType<typeof vi.fn> };
+  const createStore = () => ({
+    settings: signal(current),
+    error: signal<string | null>(null),
+    start: vi.fn(),
+  });
+
+  let store: ReturnType<typeof createStore>;
   let fixture: ComponentFixture<Settings>;
   let page: HTMLElement;
 
   beforeEach(async () => {
-    store = { settings: signal(current), start: vi.fn() };
+    store = createStore();
     TestBed.configureTestingModule({ providers: [{ provide: MarketStore, useValue: store }] });
     fixture = TestBed.createComponent(Settings);
     page = fixture.nativeElement;
@@ -25,7 +31,7 @@ describe('Settings', () => {
 
   const input = (name: string) => page.querySelector<HTMLInputElement>(`#${name}`)!;
   const error = (name: string) => page.querySelector(`#${name}-error`)?.textContent?.trim();
-  const message = () => page.querySelector('[role="status"]')?.textContent;
+  const message = () => page.querySelector('[role="status"]')?.textContent?.trim();
 
   async function enter(name: string, value: string): Promise<void> {
     input(name).value = value;
@@ -59,6 +65,14 @@ describe('Settings', () => {
     expect(message()).toContain('Settings applied');
 
     await enter('instrumentCount', '10');
+    expect(message()).toBe('');
+  });
+
+  it('does not promise a new run when it has failed', async () => {
+    await apply();
+    store.error.set('The market data generator could not be loaded.');
+    await fixture.whenStable();
+
     expect(message()).toBe('');
   });
 

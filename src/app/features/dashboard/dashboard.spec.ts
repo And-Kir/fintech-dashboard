@@ -24,7 +24,6 @@ describe('Dashboard', () => {
   const createStore = () => ({
     metrics: signal([row, emptyRow]),
     status: signal<ProducerStatus>('running'),
-    error: signal<string | null>(null),
     pause: vi.fn(),
     resume: vi.fn(),
   });
@@ -79,13 +78,11 @@ describe('Dashboard', () => {
     expect(store.pause).not.toHaveBeenCalled();
   });
 
-  it('shows the error instead of the table', async () => {
+  it('does not offer a pause when the producer has failed', async () => {
     store.status.set('error');
-    store.error.set('The market data generator could not be loaded.');
     const page = await render();
 
-    expect(page.querySelector('[role="alert"]')?.textContent).toContain('could not be loaded');
-    expect(page.querySelector('table')).toBeNull();
+    expect(page.querySelector('[role="status"]')?.textContent?.trim()).toBe('Error');
     expect(page.querySelector('button')?.disabled).toBe(true);
   });
 

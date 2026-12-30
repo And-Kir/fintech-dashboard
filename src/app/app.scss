@@ -35,3 +35,12 @@ a {
 main {
   padding-block: 24px;
 }
+
+.error {
+  margin: 0 0 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--danger);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--danger);
+}

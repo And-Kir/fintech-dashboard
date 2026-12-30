@@ -1,4 +1,4 @@
-<h1>Settings</h1>
+<h1 tabindex="-1">Settings</h1>
 
 <form [formGroup]="form" (ngSubmit)="apply()" (input)="applied.set(false)">
   @for (field of fields; track field.name) {
@@ -29,5 +29,7 @@
   }
 
   <button type="submit">Apply</button>
-  <p role="status">{{ applied() ? 'Settings applied. A new run has started.' : '' }}</p>
+  <p role="status">
+    {{ applied() && !store.error() ? 'Settings applied. A new run has started.' : '' }}
+  </p>
 </form>

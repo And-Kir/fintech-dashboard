@@ -24,6 +24,16 @@ body {
   line-height: 1.5;
 }
 
+h1 {
+  margin: 0;
+  font-size: 1.5rem;
+
+  // Gets focus only from the code, after a page change.
+  &:focus {
+    outline: none;
+  }
+}
+
 button {
   padding: 8px 20px;
   border: 1px solid var(--accent);

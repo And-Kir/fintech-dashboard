@@ -11,6 +11,10 @@
   </nav>
 </header>
 
-<main>
-  <router-outlet />
+<main #main>
+  @if (store.error(); as error) {
+    <p class="error" role="alert">{{ error }} Press Apply on the Settings page to try again.</p>
+  }
+
+  <router-outlet (activate)="focusHeading(main)" />
 </main>

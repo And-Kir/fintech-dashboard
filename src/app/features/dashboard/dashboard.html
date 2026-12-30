@@ -1,5 +1,5 @@
 <div class="toolbar">
-  <h1>Dashboard</h1>
+  <h1 tabindex="-1">Dashboard</h1>
 
   <p class="status" role="status" [attr.data-status]="store.status()">
     {{ store.status() | titlecase }}
@@ -10,33 +10,29 @@
   </button>
 </div>
 
-@if (store.error(); as error) {
-  <p class="error" role="alert">{{ error }}</p>
-} @else {
-  <div class="table-scroll" role="region" aria-label="Market data" tabindex="0">
-    <table>
-      <thead>
+<div class="table-scroll" role="region" aria-label="Market data" tabindex="0">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Instrument</th>
+        <th scope="col">Last traded price</th>
+        <th scope="col">Bid–ask spread</th>
+        <th scope="col">Trading volume</th>
+        <th scope="col">VWAP</th>
+        <th scope="col">Order-book imbalance</th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (row of rows(); track row.symbol) {
         <tr>
-          <th scope="col">Instrument</th>
-          <th scope="col">Last traded price</th>
-          <th scope="col">Bid–ask spread</th>
-          <th scope="col">Trading volume</th>
-          <th scope="col">VWAP</th>
-          <th scope="col">Order-book imbalance</th>
+          <th scope="row">{{ row.symbol }}</th>
+          <td>{{ row.lastPriceCents | price }}</td>
+          <td>{{ row.spreadCents | price }}</td>
+          <td>{{ row.volume | number }}</td>
+          <td>{{ row.vwapCents | price }}</td>
+          <td>{{ row.imbalance | imbalance }}</td>
         </tr>
-      </thead>
-      <tbody>
-        @for (row of rows(); track row.symbol) {
-          <tr>
-            <th scope="row">{{ row.symbol }}</th>
-            <td>{{ row.lastPriceCents | price }}</td>
-            <td>{{ row.spreadCents | price }}</td>
-            <td>{{ row.volume | number }}</td>
-            <td>{{ row.vwapCents | price }}</td>
-            <td>{{ row.imbalance | imbalance }}</td>
-          </tr>
-        }
-      </tbody>
-    </table>
-  </div>
-}
+      }
+    </tbody>
+  </table>
+</div>

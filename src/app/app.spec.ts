@@ -11,7 +11,7 @@ describe('App', () => {
     settings: signal(DEFAULT_SETTINGS),
     metrics: signal([]),
     status: signal('starting'),
-    error: signal(null),
+    error: signal<string | null>(null),
     start: vi.fn(),
   });
 
@@ -36,6 +36,31 @@ describe('App', () => {
     const page: HTMLElement = fixture.nativeElement;
     expect(page.querySelector('h1')?.textContent).toBe(title);
     expect(page.querySelector('[aria-current="page"]')?.textContent).toBe(title);
+  });
+
+  it('moves focus to the heading of the new page, but not when the app opens', async () => {
+    const fixture = TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
+    await fixture.whenStable();
+
+    await router.navigateByUrl('/');
+    await fixture.whenStable();
+    expect(document.activeElement).toBe(document.body);
+
+    await router.navigateByUrl('/settings');
+    await fixture.whenStable();
+    expect(document.activeElement?.textContent).toBe('Settings');
+    expect(document.activeElement?.tagName).toBe('H1');
+  });
+
+  it.each(['/', '/settings'])('shows a producer error at %s', async (url) => {
+    const fixture = TestBed.createComponent(App);
+    await TestBed.inject(Router).navigateByUrl(url);
+    store.error.set('The market data generator could not be loaded.');
+    await fixture.whenStable();
+
+    const alert = fixture.nativeElement.querySelector('[role="alert"]');
+    expect(alert.textContent).toContain('The market data generator could not be loaded.');
   });
 
   it('starts the producer once and not again on navigation', async () => {
