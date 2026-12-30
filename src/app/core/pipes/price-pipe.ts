@@ -1,5 +1,5 @@
 import { Pipe, PipeTransform } from '@angular/core';
-import { PRICE_FORMAT, UNAVAILABLE } from '../dashboard.constants';
+import { PRICE_FORMAT, UNAVAILABLE } from './pipes.constants';
 
 @Pipe({ name: 'price' })
 export class PricePipe implements PipeTransform {

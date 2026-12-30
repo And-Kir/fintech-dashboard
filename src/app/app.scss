@@ -1,5 +1,37 @@
+header {
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+nav,
 main {
   max-width: 960px;
   margin: 0 auto;
-  padding: 24px 16px;
+  padding: 0 16px;
+}
+
+nav {
+  display: flex;
+  gap: 24px;
+}
+
+a {
+  padding: 12px 0;
+  border-bottom: 3px solid transparent;
+  color: var(--text-muted);
+  font-weight: 600;
+  text-decoration: none;
+
+  &:hover {
+    color: var(--text);
+  }
+
+  &.active {
+    border-color: var(--accent);
+    color: var(--text);
+  }
+}
+
+main {
+  padding-block: 24px;
 }

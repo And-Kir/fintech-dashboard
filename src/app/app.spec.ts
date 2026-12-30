@@ -1,13 +1,14 @@
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
-import { RouterTestingHarness } from '@angular/router/testing';
+import { provideRouter, Router } from '@angular/router';
 import { App } from './app';
 import { routes } from './app.routes';
 import { MarketStore } from './core/producer/market-store';
+import { DEFAULT_SETTINGS } from './core/producer/producer.constants';
 
 describe('App', () => {
   const createStore = () => ({
+    settings: signal(DEFAULT_SETTINGS),
     metrics: signal([]),
     status: signal('starting'),
     error: signal(null),
@@ -23,15 +24,27 @@ describe('App', () => {
     });
   });
 
-  it('starts the producer once', () => {
-    TestBed.createComponent(App);
+  it.each([
+    ['/', 'Dashboard'],
+    ['/settings', 'Settings'],
+    ['/unknown', 'Dashboard'],
+  ])('opens %s as the %s page', async (url, title) => {
+    const fixture = TestBed.createComponent(App);
+    await TestBed.inject(Router).navigateByUrl(url);
+    await fixture.whenStable();
 
-    expect(store.start).toHaveBeenCalledOnce();
+    const page: HTMLElement = fixture.nativeElement;
+    expect(page.querySelector('h1')?.textContent).toBe(title);
+    expect(page.querySelector('[aria-current="page"]')?.textContent).toBe(title);
   });
 
-  it.each(['/', '/unknown'])('opens the dashboard at %s', async (url) => {
-    const harness = await RouterTestingHarness.create(url);
+  it('starts the producer once and not again on navigation', async () => {
+    TestBed.createComponent(App);
+    const router = TestBed.inject(Router);
 
-    expect(harness.routeNativeElement?.querySelector('h1')?.textContent).toBe('Dashboard');
+    await router.navigateByUrl('/settings');
+    await router.navigateByUrl('/');
+
+    expect(store.start).toHaveBeenCalledOnce();
   });
 });

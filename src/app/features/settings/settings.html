@@ -1,0 +1,33 @@
+<h1>Settings</h1>
+
+<form [formGroup]="form" (ngSubmit)="apply()" (input)="applied.set(false)">
+  @for (field of fields; track field.name) {
+    @let control = form.controls[field.name];
+    @let limit = limits[field.name];
+    @let showError = control.touched && control.invalid;
+
+    <div class="field">
+      <label [for]="field.name">{{ field.label }}</label>
+      <p class="hint" [id]="field.name + '-hint'">{{ field.hint }}</p>
+      <input
+        type="number"
+        [id]="field.name"
+        [formControlName]="field.name"
+        [attr.min]="limit.min"
+        [attr.max]="limit.max"
+        [attr.aria-invalid]="showError"
+        [attr.aria-describedby]="
+          field.name + '-hint' + (showError ? ' ' + field.name + '-error' : '')
+        "
+      />
+      @if (showError) {
+        <p class="error" [id]="field.name + '-error'">
+          Enter a whole number from {{ limit.min }} to {{ limit.max }}.
+        </p>
+      }
+    </div>
+  }
+
+  <button type="submit">Apply</button>
+  <p role="status">{{ applied() ? 'Settings applied. A new run has started.' : '' }}</p>
+</form>

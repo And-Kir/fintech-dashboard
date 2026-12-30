@@ -1,0 +1,52 @@
+h1 {
+  margin: 0 0 16px;
+  font-size: 1.5rem;
+}
+
+form {
+  max-width: 480px;
+  padding: 24px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.field {
+  margin-bottom: 24px;
+}
+
+label {
+  font-weight: 600;
+}
+
+.hint,
+.error {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.hint {
+  color: var(--text-muted);
+}
+
+.error {
+  color: var(--danger);
+}
+
+input {
+  width: 100%;
+  margin: 8px 0 4px;
+  padding: 8px 12px;
+  border: 1px solid var(--text-muted);
+  border-radius: 6px;
+  font: inherit;
+
+  &[aria-invalid='true'] {
+    border-color: var(--danger);
+  }
+}
+
+[role='status'] {
+  min-height: 1.5em;
+  margin: 12px 0 0;
+}

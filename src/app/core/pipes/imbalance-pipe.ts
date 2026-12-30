@@ -1,5 +1,5 @@
 import { Pipe, PipeTransform } from '@angular/core';
-import { IMBALANCE_FORMAT, UNAVAILABLE } from '../dashboard.constants';
+import { IMBALANCE_FORMAT, UNAVAILABLE } from './pipes.constants';
 
 @Pipe({ name: 'imbalance' })
 export class ImbalancePipe implements PipeTransform {
